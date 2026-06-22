@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - University Transportation System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Driver Dashboard Styles */
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            transition: all 0.3s;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.accent {
+            border-left-color: var(--accent);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .stat-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+        }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .badge-success {
+            background: var(--success);
+        }
+
+        .badge-warning {
+            background: var(--warning);
+        }
+
+        .badge-danger {
+            background: var(--accent);
+        }
+
+        .driver-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+
+        .status-on-break {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .status-offline {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--accent);
+        }
+
+        .route-map {
+            height: 300px;
+            background: #e9ecef;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .passenger-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .passenger-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .passenger-item:last-child {
+            border-bottom: none;
+        }
+
+        .passenger-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Login Styles */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(52, 152, 219, 0.8)), url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Driver Login Page -->
+    <div id="driver-login-page" class="page active">
+        <div class="login-container d-flex align-items-center justify-content-center">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="card login-card">
+                            <div class="card-body p-5">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-bus fa-3x text-primary mb-3"></i>
+                                    <h2 class="card-title">Driver Portal</h2>
+                                    <p class="text-muted">Sign in to access your driver dashboard</p>
+                                </div>
+                                
+                                <form id="driver-login-form">
+                                    <div class="mb-3">
+                                        <label for="driver-id" class="form-label">Driver ID</label>
+                                        <input type="text" class="form-control" id="driver-id" placeholder="Enter your driver ID" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="driver-password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="driver-password" placeholder="Enter your password" required>
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="remember-driver">
+                                        <label class="form-check-label" for="remember-driver">Remember me</label>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">Sign In</button>
+                                    </div>
+                                </form>
+                                
+                                <div class="text-center mt-3">
+                                    <a href="#" class="text-decoration-none">Forgot your password?</a>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <p class="mb-0">Not a driver? <a href="index.html" class="text-decoration-none">Go to main site</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Dashboard -->
+    <div id="driver-dashboard" class="page">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="p-4 text-center border-bottom">
+                <i class="fas fa-bus fa-2x mb-3"></i>
+                <h5>University Transport</h5>
+                <small>Driver Dashboard</small>
+            </div>
+            
+            <nav class="nav flex-column p-3">
+                <a class="nav-link active" href="#driver-dashboard-content">
+                    <i class="fas fa-tachometer-alt"></i>Dashboard
+                </a>
+                <a class="nav-link" href="#current-route">
+                    <i class="fas fa-route"></i>Current Route
+                </a>
+                <a class="nav-link" href="#schedule">
+                    <i class="fas fa-calendar-alt"></i>My Schedule
+                </a>
+                <a class="nav-link" href="#shuttle-info">
+                    <i class="fas fa-bus"></i>Shuttle Info
+                </a>
+                <a class="nav-link" href="#passengers">
+                    <i class="fas fa-users"></i>Passengers
+                </a>
+                <a class="nav-link" href="#reports">
+                    <i class="fas fa-chart-bar"></i>Daily Reports
+                </a>
+                <div class="mt-4 pt-3 border-top">
+                    <a class="nav-link" id="driver-logout">
+                        <i class="fas fa-sign-out-alt"></i>Logout
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white">
+                <div class="container-fluid">
+                    <button class="btn btn-primary d-md-none" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <div class="d-flex align-items-center">
+                        <!-- Status Indicator -->
+                        <div class="me-3">
+                            <span class="driver-status status-active" id="driver-status-indicator">
+                                <i class="fas fa-circle me-1"></i> Active
+                            </span>
+                        </div>
+                        
+                        <!-- Status Dropdown -->
+                        <div class="dropdown me-3">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="statusDropdown" data-bs-toggle="dropdown">
+                                Change Status
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item status-change" data-status="active" href="#"><i class="fas fa-circle text-success me-2"></i>Active</a></li>
+                                <li><a class="dropdown-item status-change" data-status="on-break" href="#"><i class="fas fa-circle text-warning me-2"></i>On Break</a></li>
+                                <li><a class="dropdown-item status-change" data-status="offline" href="#"><i class="fas fa-circle text-danger me-2"></i>Offline</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>Driver John
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" id="driver-logout-dropdown"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content -->
+            <div class="container-fluid p-4" id="driver-dashboard-content">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="h3 mb-0">Driver Dashboard</h2>
+                        <p class="text-muted mb-0">Welcome back, John. You have 3 scheduled routes today.</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#startRouteModal">
+                            <i class="fas fa-play me-2"></i>Start Route
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#reportIssueModal">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Report Issue
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-number" id="passenger-count">24</div>
+                            <div class="stat-text">Passengers Today</div>
+                            <small class="text-success"><i class="fas fa-arrow-up me-1"></i>5 from yesterday</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card warning">
+                            <div class="stat-number" id="route-count">3</div>
+                            <div class="stat-text">Scheduled Routes</div>
+                            <small class="text-warning">Next route in 25 min</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card success">
+                            <div class="stat-number">98%</div>
+                            <div class="stat-text">On-time Performance</div>
+                            <small class="text-success">Excellent rating</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card accent">
+                            <div class="stat-number" id="shuttle-capacity">18/24</div>
+                            <div class="stat-text">Current Capacity</div>
+                            <small class="text-danger"><i class="fas fa-users me-1"></i>75% full</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Route & Schedule -->
+                <div class="row g-4">
+                    <!-- Current Route -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Current Route: Campus Loop</h5>
+                                <span class="badge bg-success">In Progress</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="route-map mb-4">
+                                    <i class="fas fa-map-marked-alt fa-3x me-3"></i>
+                                    <div>
+                                        <h5>Interactive Route Map</h5>
+                                        <p class="mb-0">Live GPS tracking enabled</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>Route Details</h6>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2"><i class="fas fa-flag text-success me-2"></i>Start: Main Campus</li>
+                                            <li class="mb-2"><i class="fas fa-flag-checkered text-danger me-2"></i>End: Student Dorms</li>
+                                            <li class="mb-2"><i class="fas fa-road me-2"></i>Distance: 4.2 miles</li>
+                                            <li class="mb-2"><i class="fas fa-clock me-2"></i>Estimated Time: 22 min</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Next Stops</h6>
+                                        <div class="list-group">
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                Science Building
+                                                <span class="badge bg-primary rounded-pill">5 min</span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                Library
+                                                <span class="badge bg-primary rounded-pill">12 min</span>
+                                            </div>
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                Student Center
+                                                <span class="badge bg-primary rounded-pill">18 min</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button class="btn btn-success me-2">
+                                        <i class="fas fa-check-circle me-2"></i>Mark Stop Complete
+                                    </button>
+                                    <button class="btn btn-warning me-2">
+                                        <i class="fas fa-pause me-2"></i>Take Break
+                                    </button>
+                                    <button class="btn btn-danger">
+                                        <i class="fas fa-stop me-2"></i>End Route
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Passenger List -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Current Passengers</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="passenger-list">
+                                    <div class="passenger-item">
+                                        <div class="passenger-avatar">JD</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">John Doe</h6>
+                                            <small class="text-muted">Science Building</small>
+                                        </div>
+                                        <span class="badge bg-success">On Board</span>
+                                    </div>
+                                    <div class="passenger-item">
+                                        <div class="passenger-avatar">AS</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">Alice Smith</h6>
+                                            <small class="text-muted">Library</small>
+                                        </div>
+                                        <span class="badge bg-success">On Board</span>
+                                    </div>
+                                    <div class="passenger-item">
+                                        <div class="passenger-avatar">RJ</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">Robert Johnson</h6>
+                                            <small class="text-muted">Student Center</small>
+                                        </div>
+                                        <span class="badge bg-success">On Board</span>
+                                    </div>
+                                    <div class="passenger-item">
+                                        <div class="passenger-avatar">EW</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">Emma Wilson</h6>
+                                            <small class="text-muted">Student Dorms</small>
+                                        </div>
+                                        <span class="badge bg-warning">Waiting</span>
+                                    </div>
+                                    <div class="passenger-item">
+                                        <div class="passenger-avatar">MB</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">Michael Brown</h6>
+                                            <small class="text-muted">Student Dorms</small>
+                                        </div>
+                                        <span class="badge bg-warning">Waiting</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Today's Schedule -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Today's Schedule</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <h6 class="mb-1">Campus Loop</h6>
+                                            <small class="text-muted">8:00 AM - 8:45 AM</small>
+                                        </div>
+                                        <span class="badge bg-success">Completed</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <h6 class="mb-1">North Campus Express</h6>
+                                            <small class="text-muted">10:30 AM - 11:15 AM</small>
+                                        </div>
+                                        <span class="badge bg-primary">Current</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <h6 class="mb-1">South Campus Route</h6>
+                                            <small class="text-muted">1:00 PM - 1:50 PM</small>
+                                        </div>
+                                        <span class="badge bg-secondary">Upcoming</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <h6 class="mb-1">Evening Shuttle</h6>
+                                            <small class="text-muted">5:30 PM - 6:20 PM</small>
+                                        </div>
+                                        <span class="badge bg-secondary">Upcoming</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shuttle Information -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Shuttle Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 text-center">
+                                        <i class="fas fa-bus fa-3x text-primary mb-3"></i>
+                                        <h4>BUS-024</h4>
+                                        <p class="text-muted">Shuttle ID</p>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <i class="fas fa-users fa-3x text-info mb-3"></i>
+                                        <h4>24</h4>
+                                        <p class="text-muted">Capacity</p>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <i class="fas fa-gas-pump fa-3x text-warning mb-3"></i>
+                                        <h4>78%</h4>
+                                        <p class="text-muted">Fuel Level</p>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <i class="fas fa-tachometer-alt fa-3x text-success mb-3"></i>
+                                        <h4>32,487</h4>
+                                        <p class="text-muted">Mileage</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <div class="alert alert-warning d-flex align-items-center">
+                                        <i class="fas fa-exclamation-triangle me-3 fa-2x"></i>
+                                        <div>
+                                            <h6 class="alert-heading mb-1">Maintenance Due</h6>
+                                            <p class="mb-0">Next service is due in 342 miles. Please schedule maintenance soon.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Route Modal -->
+    <div class="modal fade" id="startRouteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Start New Route</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you ready to start the <strong>North Campus Express</strong> route?</p>
+                    <div class="mb-3">
+                        <label class="form-label">Shuttle Status Check</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="fuelCheck">
+                            <label class="form-check-label" for="fuelCheck">Fuel level adequate</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="safetyCheck">
+                            <label class="form-check-label" for="safetyCheck">Safety equipment checked</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="cleanlinessCheck">
+                            <label class="form-check-label" for="cleanlinessCheck">Shuttle cleanliness verified</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmStartRoute">Start Route</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Issue Modal -->
+    <div class="modal fade" id="reportIssueModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Report Issue</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="issueReportForm">
+                        <div class="mb-3">
+                            <label for="issueType" class="form-label">Issue Type</label>
+                            <select class="form-select" id="issueType" required>
+                                <option value="">Select issue type</option>
+                                <option value="mechanical">Mechanical Problem</option>
+                                <option value="safety">Safety Concern</option>
+                                <option value="schedule">Schedule Issue</option>
+                                <option value="passenger">Passenger Issue</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="issueDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="issueDescription" rows="3" placeholder="Please describe the issue..." required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="issueUrgency" class="form-label">Urgency</label>
+                            <select class="form-select" id="issueUrgency" required>
+                                <option value="low">Low - Can continue route</option>
+                                <option value="medium">Medium - Needs attention soon</option>
+                                <option value="high">High - Requires immediate assistance</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitIssueReport">Submit Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Driver Dashboard Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar Toggle for Mobile
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('active');
+            });
+
+            // Driver Login Form
+            document.getElementById('driver-login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // In a real app, you would validate credentials here
+                // For demo purposes, we'll just redirect to the dashboard
+                showPage('driver-dashboard');
+            });
+
+            // Status Change
+            document.querySelectorAll('.status-change').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const status = this.getAttribute('data-status');
+                    const indicator = document.getElementById('driver-status-indicator');
+                    
+                    // Remove all status classes
+                    indicator.classList.remove('status-active', 'status-on-break', 'status-offline');
+                    
+                    // Add the new status class
+                    if (status === 'active') {
+                        indicator.classList.add('status-active');
+                        indicator.innerHTML = '<i class="fas fa-circle me-1"></i> Active';
+                    } else if (status === 'on-break') {
+                        indicator.classList.add('status-on-break');
+                        indicator.innerHTML = '<i class="fas fa-circle me-1"></i> On Break';
+                    } else if (status === 'offline') {
+                        indicator.classList.add('status-offline');
+                        indicator.innerHTML = '<i class="fas fa-circle me-1"></i> Offline';
+                    }
+                    
+                    // Close dropdown
+                    const dropdown = bootstrap.Dropdown.getInstance(document.getElementById('statusDropdown'));
+                    dropdown.hide();
+                    
+                    // Show notification
+                    showNotification('Status updated successfully!', 'success');
+                });
+            });
+
+            // Start Route Confirmation
+            document.getElementById('confirmStartRoute').addEventListener('click', function() {
+                const fuelCheck = document.getElementById('fuelCheck').checked;
+                const safetyCheck = document.getElementById('safetyCheck').checked;
+                const cleanlinessCheck = document.getElementById('cleanlinessCheck').checked;
+                
+                if (fuelCheck && safetyCheck && cleanlinessCheck) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('startRouteModal'));
+                    modal.hide();
+                    
+                    // Update UI to show route in progress
+                    document.querySelector('.card-header .badge').textContent = 'In Progress';
+                    document.querySelector('.card-header .badge').className = 'badge bg-primary';
+                    
+                    // Show success message
+                    showNotification('Route started successfully!', 'success');
+                } else {
+                    showNotification('Please complete all safety checks before starting the route.', 'warning');
+                }
+            });
+
+            // Submit Issue Report
+            document.getElementById('submitIssueReport').addEventListener('click', function() {
+                const issueType = document.getElementById('issueType').value;
+                const issueDescription = document.getElementById('issueDescription').value;
+                const issueUrgency = document.getElementById('issueUrgency').value;
+                
+                if (issueType && issueDescription && issueUrgency) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('reportIssueModal'));
+                    modal.hide();
+                    
+                    // Reset form
+                    document.getElementById('issueReportForm').reset();
+                    
+                    // Show success message
+                    showNotification('Issue reported successfully! Support team has been notified.', 'success');
+                } else {
+                    showNotification('Please fill in all required fields.', 'warning');
+                }
+            });
+
+            // Logout functionality
+            document.getElementById('driver-logout').addEventListener('click', function() {
+                showPage('driver-login-page');
+            });
+            
+            document.getElementById('driver-logout-dropdown').addEventListener('click', function() {
+                showPage('driver-login-page');
+            });
+
+            // Simulate real-time passenger count updates
+            setInterval(() => {
+                const passengerCount = document.getElementById('passenger-count');
+                const currentCount = parseInt(passengerCount.textContent);
+                // Randomly add or remove 1-2 passengers
+                const change = Math.random() > 0.5 ? 1 : -1;
+                const newCount = Math.max(0, currentCount + change);
+                passengerCount.textContent = newCount;
+                
+                // Update capacity display
+                const capacity = document.getElementById('shuttle-capacity');
+                capacity.textContent = `${newCount}/24`;
+            }, 10000);
+        });
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the selected page
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Notification System
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

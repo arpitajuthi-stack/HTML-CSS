@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Transportation & Shuttle Scheduling System</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        nav {
+            background-color: var(--dark-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+        
+        nav li {
+            margin: 0;
+        }
+        
+        nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        nav a:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        section {
+            padding: 3rem 0;
+            border-bottom: 1px solid #e1e1e1;
+        }
+        
+        section:last-child {
+            border-bottom: none;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        h3 {
+            color: var(--dark-color);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            color: var(--success-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .entity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .entity-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .entity-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .attribute-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .attribute-list li {
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .implementation-details {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .entity-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>University Transportation & Shuttle Scheduling System</h1>
+            <p>Efficient campus transportation management for students, staff, and administrators</p>
+        </div>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#functionalities">Functionalities</a></li>
+            <li><a href="#erd">Database Design</a></li>
+            <li><a href="#implementation">Implementation</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <section id="overview">
+            <h2>Project Overview</h2>
+            <div class="card">
+                <p>The University Transportation and Shuttle Scheduling System is designed to streamline campus transportation services. It provides a comprehensive solution for managing shuttle routes, schedules, bookings, and real-time tracking while serving the needs of students, staff, and administrators.</p>
+                <p>The system will be developed using PHP for backend processing, MySQL for database management, and modern web technologies for the frontend interface.</p>
+            </div>
+        </section>
+        
+        <section id="functionalities">
+            <h2>System Functionalities</h2>
+            
+            <div class="card">
+                <h3>1. User Registration and Authentication</h3>
+                <p>Secure account creation and management for students, staff, and administrators with role-based access control.</p>
+                
+                <div class="implementation-details">
+                    <h4>Implementation Details:</h4>
+                    <ul class="feature-list">
+                        <li>User registration form with validation</li>
+                        <li>Password hashing using PHP's password_hash() function</li>
+                        <li>Session management with PHP sessions or JWT tokens</li>
+                        <li>Role-based access control (RBAC) for different user types</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>2. Shuttle Scheduling and Route Management</h3>
+                <p>Administrative tools for creating, updating, and managing shuttle routes and schedules.</p>
+                
+                <div class="implementation-details">
+                    <h4>Implementation Details:</h4>
+                    <ul class="feature-list">
+                        <li>Database tables for routes, schedules, and shuttles</li>
+                        <li>PHP scripts for CRUD operations using MySQLi or PDO</li>
+                        <li>Admin panel for schedule management</li>
+                        <li>PHP templates for rendering interface components</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>3. Ride Booking and Reservation</h3>
+                <p>User-friendly interface for booking shuttle rides with capacity management and confirmation notifications.</p>
+                
+                <div class="implementation-details">
+                    <h4>Implementation Details:</h4>
+                    <ul class="feature-list">
+                        <li>Shuttle availability display based on time and route</li>
+                        <li>Booking creation with capacity validation</li>
+                        <li>Confirmation emails or SMS notifications</li>
+                        <li>Booking modification and cancellation features</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>4. Real-Time Shuttle Tracking</h3>
+                <p>Live tracking of shuttle locations using GPS data integration.</p>
+                
+                <div class="implementation-details">
+                    <h4>Implementation Details:</h4>
+                    <ul class="feature-list">
+                        <li>GPS data integration from sensors or external APIs</li>
+                        <li>Database storage for timestamped location updates</li>
+                        <li>PHP endpoints for serving real-time data to frontend</li>
+                        <li>Interactive map display for shuttle locations</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>5. Admin Dashboard for Monitoring</h3>
+                <p>Comprehensive administrative interface for system monitoring, reporting, and management.</p>
+                
+                <div class="implementation-details">
+                    <h4>Implementation Details:</h4>
+                    <ul class="feature-list">
+                        <li>Dashboard displaying schedules, bookings, and feedback</li>
+                        <li>Database queries for usage statistics and metrics</li>
+                        <li>Charting and reporting with PHP libraries (e.g., pChart)</li>
+                        <li>Administrative controls for routes and user management</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <section id="erd">
+            <h2>Database Design (ERD Concepts)</h2>
+            
+            <h3>Strong Entities</h3>
+            <div class="entity-grid">
+                <div class="entity-card">
+                    <h4>User</h4>
+                    <p>Stores information about students, staff, and administrators</p>
+                    <ul class="attribute-list">
+                        <li>user_id (Primary Key)</li>
+                        <li>name</li>
+                        <li>email</li>
+                        <li>password</li>
+                        <li>role</li>
+                    </ul>
+                </div>
+                
+                <div class="entity-card">
+                    <h4>Shuttle</h4>
+                    <p>Contains information about each shuttle vehicle</p>
+                    <ul class="attribute-list">
+                        <li>shuttle_id (Primary Key)</li>
+                        <li>shuttle_type</li>
+                        <li>capacity</li>
+                        <li>current_location</li>
+                    </ul>
+                </div>
+                
+                <div class="entity-card">
+                    <h4>Route</h4>
+                    <p>Details of each shuttle route</p>
+                    <ul class="attribute-list">
+                        <li>route_id (Primary Key)</li>
+                        <li>start_point</li>
+                        <li>end_point</li>
+                        <li>waypoints</li>
+                        <li>route_duration</li>
+                    </ul>
+                </div>
+                
+                <div class="entity-card">
+                    <h4>Booking</h4>
+                    <p>Contains booking details</p>
+                    <ul class="attribute-list">
+                        <li>booking_id (Primary Key)</li>
+                        <li>user_id (Foreign Key)</li>
+                        <li>shuttle_id (Foreign Key)</li>
+                        <li>route_id (Foreign Key)</li>
+                        <li>booking_time</li>
+                        <li>status</li>
+                    </ul>
+                </div>
+                
+                <div class="entity-card">
+                    <h4>Schedule</h4>
+                    <p>Details of shuttle schedules</p>
+                    <ul class="attribute-list">
+                        <li>schedule_id (Primary Key)</li>
+                        <li>shuttle_id (Foreign Key)</li>
+                        <li>route_id (Foreign Key)</li>
+                        <li>start_time</li>
+                        <li>end_time</li>
+                    </ul>
+                </div>
+                
+                <div class="entity-card">
+                    <h4>Feedback</h4>
+                    <p>Stores user feedback about shuttle rides</p>
+                    <ul class="attribute-list">
+                        <li>feedback_id (Primary Key)</li>
+                        <li>user_id (Foreign Key)</li>
+                        <li>booking_id (Foreign Key)</li>
+                        <li>rating</li>
+                        <li>comments</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3>Weak Entities</h3>
+            <div class="entity-grid">
+                <div class="entity-card">
+                    <h4>Reservation</h4>
+                    <p>Dependent on bookings and users</p>
+                    <ul class="attribute-list">
+                        <li>reservation_id (Partial Key)</li>
+                        <li>booking_id (Foreign Key)</li>
+                        <li>user_id (Foreign Key)</li>
+                        <li>seat_number</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3>Special Attributes</h3>
+            <div class="card">
+                <h4>Composite Attributes</h4>
+                <ul class="feature-list">
+                    <li>Full Name (User entity) - composed of First Name and Last Name</li>
+                    <li>Route Description (Route entity) - composed of Start Point and End Point</li>
+                </ul>
+                
+                <h4>Multivalued Attributes</h4>
+                <ul class="feature-list">
+                    <li>Feedback - A user can give multiple feedback entries over time</li>
+                </ul>
+                
+                <h4>Derived Attributes</h4>
+                <ul class="feature-list">
+                    <li>Total Available Seats - Derived by subtracting booked seats from total shuttle capacity</li>
+                </ul>
+            </div>
+        </section>
+        
+        <section id="implementation">
+            <h2>Implementation Plan</h2>
+            <div class="card">
+                <h3>Technology Stack</h3>
+                <ul class="feature-list">
+                    <li><strong>Backend:</strong> PHP with MySQLi or PDO for database operations</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                    <li><strong>Database:</strong> MySQL</li>
+                    <li><strong>Authentication:</strong> PHP sessions or JWT tokens</li>
+                    <li><strong>Additional Libraries:</strong> pChart for reporting, external APIs for GPS tracking</li>
+                </ul>
+                
+                <h3>Development Phases</h3>
+                <ol>
+                    <li>Database design and implementation</li>
+                    <li>User authentication system</li>
+                    <li>Admin panel development</li>
+                    <li>Shuttle scheduling and route management</li>
+                    <li>Booking system implementation</li>
+                    <li>Real-time tracking integration</li>
+                    <li>Testing and deployment</li>
+                </ol>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="#" class="btn">View Detailed Proposal</a>
+                    <a href="#" class="btn btn-accent">Contact Development Team</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>University Transportation & Shuttle Scheduling System &copy; 2023</p>
+            <p>Project Proposal - Computer Science Department</p>
+        </div>
+    </footer>
+</body>
+</html>

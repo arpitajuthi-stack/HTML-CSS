@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - University Transportation System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Flatpickr for date/time selection -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--primary) !important;
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .nav-link {
+            color: var(--dark);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .main-content {
+            background: #f8f9fa;
+            min-height: calc(100vh - 56px);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .stat-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .route-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .route-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .route-card.selected {
+            border-color: var(--secondary);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .shuttle-marker {
+            width: 12px;
+            height: 12px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .booking-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .booking-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--secondary);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -23px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 2px solid white;
+        }
+
+        .badge-success {
+            background: var(--success);
+        }
+
+        .badge-warning {
+            background: var(--warning);
+        }
+
+        .badge-danger {
+            background: var(--accent);
+        }
+
+        .map-container {
+            height: 300px;
+            background: #e9ecef;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .shuttle-route {
+            padding: 15px;
+            border-left: 3px solid var(--secondary);
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-bus me-2"></i>
+                University Transport
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-graduate me-1"></i>John Doe
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#profile"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="#settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="login.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar p-0">
+                <nav class="nav flex-column p-3">
+                    <a class="nav-link active" href="#dashboard">
+                        <i class="fas fa-tachometer-alt"></i>Dashboard
+                    </a>
+                    <a class="nav-link" href="#book-ride">
+                        <i class="fas fa-map-marker-alt"></i>Book a Ride
+                    </a>
+                    <a class="nav-link" href="#my-bookings">
+                        <i class="fas fa-ticket-alt"></i>My Bookings
+                    </a>
+                    <a class="nav-link" href="#track-shuttle">
+                        <i class="fas fa-location-arrow"></i>Track Shuttle
+                    </a>
+                    <a class="nav-link" href="#route-schedules">
+                        <i class="fas fa-route"></i>Routes & Schedules
+                    </a>
+                    <a class="nav-link" href="#feedback">
+                        <i class="fas fa-comment-alt"></i>Feedback
+                    </a>
+                    <div class="mt-4 pt-3 border-top">
+                        <a class="nav-link" href="../index.php">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-9 col-lg-10 main-content p-4">
+                <!-- Welcome Header -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="mb-1">Welcome back, John!</h3>
+                                <p class="text-muted mb-0">Ready for your next campus journey?</p>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">Student ID: STU2024001</div>
+                                <div class="text-muted small">Department: Computer Science</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-number">3</div>
+                            <div class="stat-text">Upcoming Rides</div>
+                            <small class="text-success">Next: Today, 2:30 PM</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card success">
+                            <div class="stat-number">24</div>
+                            <div class="stat-text">Rides This Month</div>
+                            <small class="text-success">+5 from last month</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card warning">
+                            <div class="stat-number">12</div>
+                            <div class="stat-text">Pending Requests</div>
+                            <small class="text-warning">2 require action</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-number">4.8</div>
+                            <div class="stat-text">Average Rating</div>
+                            <small class="text-success">Excellent service</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Book Section -->
+                <div class="row g-4">
+                    <!-- Left Column - Quick Booking -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Book a Ride
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="quickBookForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">From</label>
+                                            <select class="form-select" id="fromLocation" required>
+                                                <option value="">Select pickup location</option>
+                                                <option value="main-campus">Main Campus</option>
+                                                <option value="library">University Library</option>
+                                                <option value="dorm-a">Dormitory A</option>
+                                                <option value="dorm-b">Dormitory B</option>
+                                                <option value="sports-complex">Sports Complex</option>
+                                                <option value="science-building">Science Building</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">To</label>
+                                            <select class="form-select" id="toLocation" required>
+                                                <option value="">Select destination</option>
+                                                <option value="main-campus">Main Campus</option>
+                                                <option value="library">University Library</option>
+                                                <option value="dorm-a">Dormitory A</option>
+                                                <option value="dorm-b">Dormitory B</option>
+                                                <option value="sports-complex">Sports Complex</option>
+                                                <option value="science-building">Science Building</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Date</label>
+                                            <input type="date" class="form-control" id="rideDate" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Time</label>
+                                            <input type="time" class="form-control" id="rideTime" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fas fa-search me-2"></i>Find Available Shuttles
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Available Routes -->
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Available Routes</h5>
+                                <span class="badge bg-primary">6 routes active</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3" id="availableRoutes">
+                                    <!-- Route cards will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Tracking -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-location-arrow me-2 text-success"></i>Live Shuttle Tracking
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="map-container">
+                                    <div class="text-center">
+                                        <i class="fas fa-map fa-3x mb-3 text-muted"></i>
+                                        <p>Live shuttle tracking map</p>
+                                        <small class="text-muted">Shuttle locations update in real-time</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="shuttle-route">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>Shuttle #BUS015</strong>
+                                                <span class="shuttle-marker"></span>
+                                                <small class="text-muted">On route: Main Campus → Dorms</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="text-success">5 min away</div>
+                                                <small class="text-muted">Capacity: 12/40</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="shuttle-route">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>Shuttle #BUS023</strong>
+                                                <span class="shuttle-marker" style="background: var(--warning);"></span>
+                                                <small class="text-muted">On route: Library → Science Building</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="text-warning">15 min away</div>
+                                                <small class="text-muted">Capacity: 8/35</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Upcoming Rides & Notifications -->
+                    <div class="col-lg-4">
+                        <!-- Upcoming Rides -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Upcoming Rides</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="booking-timeline">
+                                    <div class="timeline-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>Main Campus → Dorms</strong>
+                                                <div class="text-muted small">Today, 2:30 PM</div>
+                                                <span class="badge badge-success">Confirmed</span>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>Library → Sports Complex</strong>
+                                                <div class="text-muted small">Tomorrow, 10:15 AM</div>
+                                                <span class="badge badge-success">Confirmed</span>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>Dorms → Main Campus</strong>
+                                                <div class="text-muted small">Tomorrow, 4:45 PM</div>
+                                                <span class="badge badge-warning">Pending</span>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary">Modify</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-bell me-2 text-warning"></i>Notifications
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                    <small>
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        <strong>Route Update:</strong> Route #R004 schedule changed
+                                    </small>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    <small>
+                                        <i class="fas fa-check-circle me-1"></i>
+                                        <strong>Booking Confirmed:</strong> Your ride for tomorrow is confirmed
+                                    </small>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                    <small>
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        <strong>Shuttle Delay:</strong> Shuttle #BUS015 running 5 mins late
+                                    </small>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Quick Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary text-start" data-bs-toggle="modal" data-bs-target="#bookRideModal">
+                                        <i class="fas fa-plus me-2"></i>Book New Ride
+                                    </button>
+                                    <button class="btn btn-outline-primary text-start">
+                                        <i class="fas fa-history me-2"></i>Ride History
+                                    </button>
+                                    <button class="btn btn-outline-primary text-start">
+                                        <i class="fas fa-star me-2"></i>Rate Previous Ride
+                                    </button>
+                                    <button class="btn btn-outline-primary text-start">
+                                        <i class="fas fa-question-circle me-2"></i>Get Help
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Ride Modal -->
+    <div class="modal fade" id="bookRideModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Book a Shuttle Ride</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookRideForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Pickup Location</label>
+                                <select class="form-select" required>
+                                    <option value="">Select pickup point</option>
+                                    <option value="main-gate">Main Gate</option>
+                                    <option value="library-front">Library Front</option>
+                                    <option value="dorm-a-entrance">Dorm A Entrance</option>
+                                    <option value="science-building">Science Building</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Destination</label>
+                                <select class="form-select" required>
+                                    <option value="">Select destination</option>
+                                    <option value="main-campus">Main Campus</option>
+                                    <option value="library">University Library</option>
+                                    <option value="dorm-a">Dormitory A</option>
+                                    <option value="dorm-b">Dormitory B</option>
+                                    <option value="sports-complex">Sports Complex</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" min="<?php echo date('Y-m-d'); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Preferred Time</label>
+                                <input type="time" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Number of Passengers</label>
+                                <select class="form-select" required>
+                                    <option value="1">1 Passenger</option>
+                                    <option value="2">2 Passengers</option>
+                                    <option value="3">3 Passengers</option>
+                                    <option value="4">4 Passengers</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="recurringBooking">
+                                    <label class="form-check-label" for="recurringBooking">
+                                        Make this a recurring booking (same time every week)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Check Availability</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        // Initialize date picker
+        flatpickr("#rideDate", {
+            minDate: "today",
+            dateFormat: "Y-m-d",
+        });
+
+        // Sample data for routes
+        const availableRoutes = [
+            {
+                id: 1,
+                name: "Campus Express",
+                from: "Main Campus",
+                to: "Dormitory Area",
+                duration: "15 min",
+                frequency: "Every 20 mins",
+                capacity: "12/40 seats available",
+                nextRide: "2:30 PM"
+            },
+            {
+                id: 2,
+                name: "Library Loop",
+                from: "University Library",
+                to: "Science Building",
+                duration: "10 min",
+                frequency: "Every 30 mins",
+                capacity: "8/35 seats available",
+                nextRide: "2:45 PM"
+            },
+            {
+                id: 3,
+                name: "Sports Shuttle",
+                from: "Main Campus",
+                to: "Sports Complex",
+                duration: "25 min",
+                frequency: "Every 45 mins",
+                capacity: "15/40 seats available",
+                nextRide: "3:15 PM"
+            }
+        ];
+
+        // Populate available routes
+        function populateRoutes() {
+            const routesContainer = document.getElementById('availableRoutes');
+            routesContainer.innerHTML = '';
+
+            availableRoutes.forEach(route => {
+                const routeCard = `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="route-card p-3" onclick="selectRoute(${route.id})">
+                            <h6 class="mb-2">${route.name}</h6>
+                            <div class="small text-muted mb-2">
+                                <div>${route.from} → ${route.to}</div>
+                                <div>Duration: ${route.duration}</div>
+                                <div>Frequency: ${route.frequency}</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success">${route.capacity}</span>
+                                <small class="text-primary">Next: ${route.nextRide}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                routesContainer.innerHTML += routeCard;
+            });
+        }
+
+        // Route selection function
+        function selectRoute(routeId) {
+            // Remove selected class from all routes
+            document.querySelectorAll('.route-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to clicked route
+            event.currentTarget.classList.add('selected');
+
+            // Here you would typically show booking options for the selected route
+            console.log('Selected route:', routeId);
+        }
+
+        // Quick book form submission
+        document.getElementById('quickBookForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fromLocation = document.getElementById('fromLocation').value;
+            const toLocation = document.getElementById('toLocation').value;
+            const rideDate = document.getElementById('rideDate').value;
+            const rideTime = document.getElementById('rideTime').value;
+
+            if (!fromLocation || !toLocation || !rideDate || !rideTime) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (fromLocation === toLocation) {
+                alert('Please select different pickup and destination locations');
+                return;
+            }
+
+            // Simulate searching for available shuttles
+            const searchResults = searchAvailableShuttles(fromLocation, toLocation, rideDate, rideTime);
+            displaySearchResults(searchResults);
+        });
+
+        // Simulate shuttle search
+        function searchAvailableShuttles(from, to, date, time) {
+            // This would typically be an API call to your backend
+            return [
+                {
+                    id: 1,
+                    shuttle: "BUS015",
+                    route: `${from} → ${to}`,
+                    departure: time,
+                    arrival: calculateArrivalTime(time, 15),
+                    availableSeats: 12,
+                    price: "Free",
+                    status: "Available"
+                },
+                {
+                    id: 2,
+                    shuttle: "BUS023",
+                    route: `${from} → ${to}`,
+                    departure: addMinutes(time, 20),
+                    arrival: calculateArrivalTime(addMinutes(time, 20), 15),
+                    availableSeats: 8,
+                    price: "Free",
+                    status: "Available"
+                }
+            ];
+        }
+
+        // Helper functions for time calculations
+        function calculateArrivalTime(departure, duration) {
+            // Simple time calculation - in real app, use proper date handling
+            return addMinutes(departure, duration);
+        }
+
+        function addMinutes(time, minutes) {
+            const [hours, mins] = time.split(':').map(Number);
+            let totalMinutes = hours * 60 + mins + minutes;
+            const newHours = Math.floor(totalMinutes / 60) % 24;
+            const newMinutes = totalMinutes % 60;
+            return `${newHours.toString().padStart(2, '0')}:${newMinutes.toString().padStart(2, '0')}`;
+        }
+
+        // Display search results
+        function displaySearchResults(results) {
+            // This would show a modal or update the UI with available shuttles
+            console.log('Available shuttles:', results);
+            alert(`Found ${results.length} available shuttles for your selected route and time!`);
+            
+            // In a real application, you would update the UI to show these results
+            // and allow the user to select and book a specific shuttle
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            populateRoutes();
+            
+            // Set minimum time to current time
+            const now = new Date();
+            const currentTime = now.toTimeString().slice(0, 5);
+            document.getElementById('rideTime').min = currentTime;
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('rideDate').min = today;
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Update shuttle positions and ETAs
+            const shuttleMarkers = document.querySelectorAll('.shuttle-marker');
+            shuttleMarkers.forEach(marker => {
+                // Simulate movement by changing colors/positions
+                if (Math.random() > 0.7) {
+                    marker.style.background = marker.style.background === 'var(--warning)' ? 
+                        'var(--success)' : 'var(--warning)';
+                }
+            });
+        }, 10000);
+    </script>
+</body>
+</html>

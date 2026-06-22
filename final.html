@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Transportation & Shuttle Scheduling System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        /* Landing Page Styles */
+        .navbar-brand i {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        .navbar-brand span {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(52, 152, 219, 0.8)), url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 6rem 0;
+        }
+
+        .feature-card, .user-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+
+        .feature-card:hover, .user-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .user-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-card.student {
+            border-top: 4px solid var(--secondary);
+        }
+
+        .user-card.staff {
+            border-top: 4px solid var(--warning);
+        }
+
+        .user-card.admin {
+            border-top: 4px solid var(--accent);
+        }
+
+        .user-card.admin .user-icon {
+            color: var(--accent);
+        }
+
+        .user-card.staff .user-icon {
+            color: var(--warning);
+        }
+
+        .user-card.student .user-icon {
+            color: var(--secondary);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            line-height: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Admin Dashboard Styles */
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            transition: all 0.3s;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.accent {
+            border-left-color: var(--accent);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .stat-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+        }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .badge-success {
+            background: var(--success);
+        }
+
+        .badge-warning {
+            background: var(--warning);
+        }
+
+        .badge-danger {
+            background: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+
+        /* Login Styles */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(52, 152, 219, 0.8)), url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: none;
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Role Selection */
+        .role-card {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .role-card.selected {
+            border: 2px solid var(--secondary);
+        }
+
+        /* Form Validation */
+        .is-invalid {
+            border-color: var(--accent);
+        }
+
+        .invalid-feedback {
+            display: none;
+            color: var(--accent);
+        }
+
+        .was-validated .invalid-feedback {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landing-page" class="page active">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary);">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <i class="fas fa-bus"></i>
+                    <div>
+                        <div>University Transport</div>
+                        <span>Shuttle Scheduling System</span>
+                    </div>
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#how-it-works">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#user-types">For Users</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">Contact</a>
+                        </li>
+                    </ul>
+                    
+                    <div class="d-flex">
+                        <button id="login-btn" class="btn btn-outline-light me-2">Login</button>
+                        <button id="register-btn" class="btn btn-primary">Register</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container text-center">
+                <h1 class="display-4 fw-bold mb-4">Efficient Campus Transportation</h1>
+                <p class="lead mb-4 mx-auto" style="max-width: 700px;">
+                    Book shuttles, track in real-time, and manage your campus commute with our comprehensive transportation system designed for students, staff, and administrators.
+                </p>
+                <button id="get-started-btn" class="btn btn-primary btn-lg">Get Started Today</button>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-5 bg-white">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold text-primary mb-3">System Features</h2>
+                    <p class="lead text-dark mx-auto" style="max-width: 700px;">
+                        Our comprehensive transportation management system offers everything you need for efficient campus commute
+                    </p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Secure Authentication</h3>
+                                <p class="card-text">Role-based access control for students, staff, and administrators with secure login system.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-route"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Route Management</h3>
+                                <p class="card-text">Create and manage shuttle routes, schedules, and optimize transportation efficiency.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Easy Booking</h3>
+                                <p class="card-text">Book shuttle rides with real-time availability and capacity management.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Real-time Tracking</h3>
+                                <p class="card-text">Track shuttle locations in real-time with GPS integration and live updates.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Admin Dashboard</h3>
+                                <p class="card-text">Comprehensive monitoring, reporting, and management tools for administrators.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card feature-card h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-comment-alt"></i>
+                                </div>
+                                <h3 class="card-title text-primary">Feedback System</h3>
+                                <p class="card-text">Share your experience and help improve the transportation services.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="py-5 bg-light">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold text-primary mb-3">How It Works</h2>
+                    <p class="lead text-dark mx-auto" style="max-width: 700px;">
+                        Simple steps to manage your campus transportation needs
+                    </p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="text-center step">
+                            <div class="step-number">1</div>
+                            <h3>Create Account</h3>
+                            <p>Register as a student, staff, or administrator with your university credentials.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="text-center step">
+                            <div class="step-number">2</div>
+                            <h3>View Schedules</h3>
+                            <p>Check available shuttle routes and schedules based on your needs.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="text-center step">
+                            <div class="step-number">3</div>
+                            <h3>Book Your Ride</h3>
+                            <p>Reserve your seat on the preferred shuttle with real-time availability.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="text-center step">
+                            <div class="step-number">4</div>
+                            <h3>Track & Travel</h3>
+                            <p>Track your shuttle in real-time and receive notifications about your ride.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Types Section -->
+        <section id="user-types" class="py-5 bg-white">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold text-primary mb-3">Designed For Everyone</h2>
+                    <p class="lead text-dark mx-auto" style="max-width: 700px;">
+                        Tailored experiences for different user roles in the university community
+                    </p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card user-card student h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="user-icon">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                                <h3 class="card-title">Students</h3>
+                                <p class="card-text">Book rides, track shuttles, and manage your daily commute between campuses and residences.</p>
+                                <ul class="list-unstyled mt-3">
+                                    <li><i class="fas fa-check text-success me-2"></i>View shuttle schedules</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Book rides easily</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Real-time tracking</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Ride history</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card user-card staff h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="user-icon">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                                <h3 class="card-title">Staff</h3>
+                                <p class="card-text">Efficient transportation between different campus locations for teaching and administrative duties.</p>
+                                <ul class="list-unstyled mt-3">
+                                    <li><i class="fas fa-check text-success me-2"></i>Priority booking</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Recurring reservations</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Department routes</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Meeting schedules</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card user-card admin h-100 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="user-icon">
+                                    <i class="fas fa-user-cog"></i>
+                                </div>
+                                <h3 class="card-title">Administrators</h3>
+                                <p class="card-text">Manage the entire transportation system, routes, schedules, and user accounts.</p>
+                                <ul class="list-unstyled mt-3">
+                                    <li><i class="fas fa-check text-success me-2"></i>Route management</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>User administration</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Analytics & reports</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>System configuration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="contact" class="pt-5">
+            <div class="container">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="footer-section">
+                            <h3>University Transport</h3>
+                            <p>Efficient shuttle scheduling and management system for modern campuses.</p>
+                            <div class="social-links mt-3">
+                                <a href="#" class="me-3"><i class="fab fa-facebook fa-lg"></i></a>
+                                <a href="#" class="me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                                <a href="#" class="me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="footer-section">
+                            <h3>Quick Links</h3>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><a href="#features">Features</a></li>
+                                <li class="mb-2"><a href="#how-it-works">How It Works</a></li>
+                                <li class="mb-2"><button class="btn btn-link p-0 text-decoration-none text-start" id="footer-login-btn">Login</button></li>
+                                <li class="mb-2"><button class="btn btn-link p-0 text-decoration-none text-start" id="footer-register-btn">Register</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="footer-section">
+                            <h3>Support</h3>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><a href="#">Help Center</a></li>
+                                <li class="mb-2"><a href="#">Contact Us</a></li>
+                                <li class="mb-2"><a href="#">Privacy Policy</a></li>
+                                <li class="mb-2"><a href="#">Terms of Service</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <div class="footer-section">
+                            <h3>Contact Info</h3>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> University Campus, City</li>
+                                <li class="mb-2"><i class="fas fa-phone me-2"></i> (123) 456-7890</li>
+                                <li class="mb-2"><i class="fas fa-envelope me-2"></i> transport@university.edu</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="copyright text-center py-4">
+                    <p>&copy; 2023 University Transportation System. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page">
+        <div class="login-container d-flex align-items-center justify-content-center">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="card login-card">
+                            <div class="card-body p-5">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-bus fa-3x text-primary mb-3"></i>
+                                    <h2 class="card-title">University Transport</h2>
+                                    <p class="text-muted">Sign in to your account</p>
+                                </div>
+                                
+                                <form id="login-form" class="needs-validation" novalidate>
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="email" placeholder="name@university.edu" required>
+                                        <div class="invalid-feedback">
+                                            Please provide a valid email address.
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                                        <div class="invalid-feedback">
+                                            Please provide a password.
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="remember">
+                                        <label class="form-check-label" for="remember">Remember me</label>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">Sign In</button>
+                                    </div>
+                                </form>
+                                
+                                <div class="text-center mt-3">
+                                    <a href="#" class="text-decoration-none">Forgot your password?</a>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <p class="mb-0">Don't have an account? <button id="go-to-register" class="btn btn-link p-0">Sign up</button></p>
+                                </div>
+                                
+                                <div class="text-center mt-3">
+                                    <button id="back-to-home" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left me-1"></i> Back to Home
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Page -->
+    <div id="register-page" class="page">
+        <div class="login-container d-flex align-items-center justify-content-center">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-7">
+                        <div class="card login-card">
+                            <div class="card-body p-5">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-bus fa-3x text-primary mb-3"></i>
+                                    <h2 class="card-title">Create Your Account</h2>
+                                    <p class="text-muted">Select your role and fill in your details</p>
+                                </div>
+                                
+                                <!-- Role Selection -->
+                                <div class="mb-4">
+                                    <label class="form-label">Select Your Role <span class="text-danger">*</span></label>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="card role-card text-center p-3" data-role="student">
+                                                <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+                                                <h5>Student</h5>
+                                                <p class="small text-muted">Book rides and track shuttles</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card role-card text-center p-3" data-role="staff">
+                                                <i class="fas fa-chalkboard-teacher fa-2x text-warning mb-2"></i>
+                                                <h5>Staff</h5>
+                                                <p class="small text-muted">Priority booking and recurring reservations</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card role-card text-center p-3" data-role="admin">
+                                                <i class="fas fa-user-cog fa-2x text-danger mb-2"></i>
+                                                <h5>Administrator</h5>
+                                                <p class="small text-muted">Manage routes and system settings</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback mt-2" id="role-error">
+                                        Please select a role.
+                                    </div>
+                                </div>
+                                
+                                <form id="register-form" class="needs-validation" novalidate>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="first-name" class="form-label">First Name</label>
+                                                <input type="text" class="form-control" id="first-name" required>
+                                                <div class="invalid-feedback">
+                                                    Please provide your first name.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="last-name" class="form-label">Last Name</label>
+                                                <input type="text" class="form-control" id="last-name" required>
+                                                <div class="invalid-feedback">
+                                                    Please provide your last name.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg-email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="reg-email" placeholder="name@university.edu" required>
+                                        <div class="invalid-feedback">
+                                            Please provide a valid email address.
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg-password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="reg-password" required minlength="6">
+                                        <div class="invalid-feedback">
+                                            Password must be at least 6 characters long.
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="confirm-password" class="form-label">Confirm Password</label>
+                                        <input type="password" class="form-control" id="confirm-password" required>
+                                        <div class="invalid-feedback" id="password-match-error">
+                                            Passwords do not match.
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="terms" required>
+                                        <label class="form-check-label" for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                                        <div class="invalid-feedback">
+                                            You must agree to the terms and conditions.
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">Create Account</button>
+                                    </div>
+                                </form>
+                                
+                                <div class="text-center mt-4">
+                                    <p class="mb-0">Already have an account? <button id="go-to-login" class="btn btn-link p-0">Sign in</button></p>
+                                </div>
+                                
+                                <div class="text-center mt-3">
+                                    <button id="back-to-home-reg" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left me-1"></i> Back to Home
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="page">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="p-4 text-center border-bottom">
+                <i class="fas fa-bus fa-2x mb-3"></i>
+                <h5>University Transport</h5>
+                <small>Admin Dashboard</small>
+            </div>
+            
+            <nav class="nav flex-column p-3">
+                <a class="nav-link active" href="#dashboard">
+                    <i class="fas fa-tachometer-alt"></i>Dashboard
+                </a>
+                <a class="nav-link" href="#routes">
+                    <i class="fas fa-route"></i>Route Management
+                </a>
+                <a class="nav-link" href="#schedules">
+                    <i class="fas fa-calendar-alt"></i>Schedule Management
+                </a>
+                <a class="nav-link" href="#shuttles">
+                    <i class="fas fa-bus"></i>Shuttle Management
+                </a>
+                <a class="nav-link" href="#bookings">
+                    <i class="fas fa-ticket-alt"></i>Booking Management
+                </a>
+                <a class="nav-link" href="#users">
+                    <i class="fas fa-users"></i>User Management
+                </a>
+                <a class="nav-link" href="#reports">
+                    <i class="fas fa-chart-bar"></i>Reports & Analytics
+                </a>
+                <a class="nav-link" href="#tracking">
+                    <i class="fas fa-map-marker-alt"></i>Live Tracking
+                </a>
+                <div class="mt-4 pt-3 border-top">
+                    <a class="nav-link" id="admin-logout">
+                        <i class="fas fa-sign-out-alt"></i>Logout
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white">
+                <div class="container-fluid">
+                    <button class="btn btn-primary d-md-none" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-cog me-1"></i>Admin User
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" id="admin-logout-dropdown"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content -->
+            <div class="container-fluid p-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h3 mb-0">Admin Dashboard</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRouteModal">
+                            <i class="fas fa-plus me-2"></i>Add Route
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addShuttleModal">
+                            <i class="fas fa-bus me-2"></i>Add Shuttle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-number">1,247</div>
+                            <div class="stat-text">Total Bookings Today</div>
+                            <small class="text-success"><i class="fas fa-arrow-up me-1"></i>12% from yesterday</small>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card warning">
